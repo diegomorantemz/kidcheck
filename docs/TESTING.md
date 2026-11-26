@@ -2,6 +2,9 @@
 
 Todas las pruebas usan datos sintéticos. No cargues datos reales de menores.
 
+El informe final con resultados, matriz de casos y evidencias está en
+[`testing/INFORME-FINAL.md`](testing/INFORME-FINAL.md).
+
 ## 1. Backend: unitarias e integración
 
 Requisitos: Java 17+, Maven 3.9+ y Docker (para MySQL de Testcontainers).
@@ -43,15 +46,22 @@ Si el panel no está en `http://127.0.0.1:5173`:
 E2E_BASE_URL=http://localhost:5173 npm run test:e2e
 ```
 
-Los 11 casos cubren:
+Los 12 casos cubren:
 
 - login de admin, auxiliar y vigilante;
 - navegación y visibilidad por rol;
 - error con credenciales inválidas y cierre de sesión;
+- mostrar/ocultar contraseña;
 - reportes R01/R02, gráficos y descarga CSV;
 - auditoría con filtro por entidad;
 - configuración, secciones y calendario;
 - justificación pública válida y token inexistente.
+
+Para ejecutar contra AWS:
+
+```bash
+E2E_BASE_URL=https://panel.16.59.252.100.sslip.io npm run test:e2e
+```
 
 ## 3. Carga con k6
 
@@ -117,7 +127,7 @@ sincronización es el mismo.
 
 - [ ] `docker compose ps` muestra `db`, `api` y `web` arriba.
 - [ ] `http://localhost:8080/actuator/health` responde `UP`.
-- [ ] `npm run test:e2e` termina con 11/11.
+- [ ] `npm run test:e2e` termina con 12/12.
 - [ ] `mvn test` termina con 15/15.
 - [ ] `docker compose logs api` no muestra errores de Flyway ni de conexión.
 - [ ] El APK está instalado y el servidor apunta al host correcto.

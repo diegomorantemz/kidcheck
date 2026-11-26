@@ -1,0 +1,4 @@
+5	Ana Lucia	Perez Ruiz	2026-11-17	09:14:29	manual	enfermedad
+4	Camila	Torres Vega	2026-11-17	09:09:41	qr	-
+3	Mateo	Silva Cordova	2026-11-17	09:05:58	manual	enfermedad
+1	Ana Lucia	Perez Ruiz	2026-10-23	07:41:05	qr	-

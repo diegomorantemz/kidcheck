@@ -1,0 +1,12 @@
+NAME             IMAGE            COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+kidcheck-api     kidcheck-api     "java -jar /app/app.…"   api       37 minutes ago   Up 36 minutes             8080/tcp
+kidcheck-caddy   caddy:2-alpine   "caddy run --config …"   caddy     32 minutes ago   Up 32 minutes             0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp
+kidcheck-db      mysql:8.4        "docker-entrypoint.s…"   db        37 minutes ago   Up 37 minutes (healthy)   3306/tcp, 33060/tcp
+kidcheck-web     kidcheck-web     "docker-entrypoint.s…"   web       37 minutes ago   Up 36 minutes             3000/tcp
+
+Linux ip-172-31-13-180 7.0.0-1018-aws #19-Ubuntu SMP PREEMPT Tue Nov 10 20:30:58 UTC 2026 x86_64 GNU/Linux
+Docker version 29.10.1, build c48360f
+Docker Compose version v5.8.0
+instance-type: c7i-flex.large
+region: us-east-2
+public-ipv4: 16.59.252.100
