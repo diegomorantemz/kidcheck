@@ -47,7 +47,7 @@ Si el panel no está en `http://127.0.0.1:5173`:
 E2E_BASE_URL=http://localhost:5173 npm run test:e2e
 ```
 
-Los 12 casos cubren:
+Los 13 casos cubren:
 
 - login de admin, auxiliar y vigilante;
 - navegación y visibilidad por rol;
@@ -56,6 +56,7 @@ Los 12 casos cubren:
 - reportes R01/R02, gráficos y descarga CSV;
 - auditoría con filtro por entidad;
 - configuración, secciones y calendario;
+- bandeja de alertas;
 - justificación pública válida y token inexistente.
 
 Para ejecutar contra AWS:
@@ -128,7 +129,7 @@ sincronización es el mismo.
 
 - [ ] `docker compose ps` muestra `db`, `api` y `web` arriba.
 - [ ] `http://localhost:8080/actuator/health` responde `UP`.
-- [ ] `npm run test:e2e` termina con 12/12.
+- [ ] `npm run test:e2e` termina con 13/13.
 - [ ] `mvn test` termina con 21/21.
 - [ ] `docker compose logs api` no muestra errores de Flyway ni de conexión.
 - [ ] El APK está instalado y el servidor apunta al host correcto.

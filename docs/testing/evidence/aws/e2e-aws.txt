@@ -1,17 +1,18 @@
 
-Running 12 tests using 1 worker
+Running 13 tests using 1 worker
 
-  ✓   1 [chromium] › e2e/auth.spec.ts:5:2 › autenticación y navegación por rol › admin inicia sesión y ve todas las secciones (2.1s)
-  ✓   2 [chromium] › e2e/auth.spec.ts:14:2 › autenticación y navegación por rol › auxiliar ve reportes pero no configuración ni auditoría (1.7s)
-  ✓   3 [chromium] › e2e/auth.spec.ts:22:2 › autenticación y navegación por rol › vigilante no ve reportes ni administración (1.8s)
-  ✓   4 [chromium] › e2e/auth.spec.ts:30:2 › autenticación y navegación por rol › cerrar sesión vuelve al login (2.1s)
-  ✓   5 [chromium] › e2e/auth.spec.ts:36:2 › autenticación y navegación por rol › credenciales inválidas muestran un error (1.9s)
-  ✓   6 [chromium] › e2e/auth.spec.ts:46:2 › autenticación y navegación por rol › permite mostrar y ocultar la contraseña (1.2s)
-  ✓   7 [chromium] › e2e/publico.spec.ts:4:2 › justificación pública › el enlace de la semilla abre sin login (1.6s)
-  ✓   8 [chromium] › e2e/publico.spec.ts:12:2 › justificación pública › un token inexistente muestra un enlace no disponible (1.6s)
-  ✓   9 [chromium] › e2e/reportes.spec.ts:5:2 › reportes, auditoría y configuración › reportes muestra R01/R02 y descarga el CSV (3.3s)
-  ✓  10 [chromium] › e2e/reportes.spec.ts:21:2 › reportes, auditoría y configuración › auditoría lista acciones y filtra por entidad (2.4s)
-  ✓  11 [chromium] › e2e/reportes.spec.ts:34:2 › reportes, auditoría y configuración › configuración muestra reglas, secciones y calendario (2.2s)
-  ✓  12 [chromium] › e2e/reportes.spec.ts:45:2 › reportes, auditoría y configuración › auxiliar no puede abrir el CSV desde la interfaz (2.3s)
+  ✓   1 [chromium] › e2e/alertas.spec.ts:5:2 › bandeja de alertas › admin carga la bandeja de alertas (2.4s)
+  ✓   2 [chromium] › e2e/auth.spec.ts:5:2 › autenticación y navegación por rol › admin inicia sesión y ve todas las secciones (1.8s)
+  ✓   3 [chromium] › e2e/auth.spec.ts:14:2 › autenticación y navegación por rol › auxiliar ve reportes pero no configuración ni auditoría (1.8s)
+  ✓   4 [chromium] › e2e/auth.spec.ts:22:2 › autenticación y navegación por rol › vigilante no ve reportes ni administración (1.9s)
+  ✓   5 [chromium] › e2e/auth.spec.ts:30:2 › autenticación y navegación por rol › cerrar sesión vuelve al login (2.1s)
+  ✓   6 [chromium] › e2e/auth.spec.ts:36:2 › autenticación y navegación por rol › credenciales inválidas muestran un error (2.0s)
+  ✓   7 [chromium] › e2e/auth.spec.ts:46:2 › autenticación y navegación por rol › permite mostrar y ocultar la contraseña (1.0s)
+  ✓   8 [chromium] › e2e/publico.spec.ts:4:2 › justificación pública › el enlace de la semilla abre sin login (1.1s)
+  ✓   9 [chromium] › e2e/publico.spec.ts:12:2 › justificación pública › un token inexistente muestra un enlace no disponible (1.1s)
+  ✓  10 [chromium] › e2e/reportes.spec.ts:5:2 › reportes, auditoría y configuración › reportes muestra R01/R02 y descarga el CSV (3.3s)
+  ✓  11 [chromium] › e2e/reportes.spec.ts:21:2 › reportes, auditoría y configuración › auditoría lista acciones y filtra por entidad (2.3s)
+  ✓  12 [chromium] › e2e/reportes.spec.ts:34:2 › reportes, auditoría y configuración › configuración muestra reglas, secciones y calendario (2.2s)
+  ✓  13 [chromium] › e2e/reportes.spec.ts:45:2 › reportes, auditoría y configuración › auxiliar no puede abrir el CSV desde la interfaz (2.1s)
 
-  12 passed (24.8s)
+  13 passed (25.8s)
