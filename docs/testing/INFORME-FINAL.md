@@ -83,6 +83,20 @@ id_ingreso  estudiante              fecha       hora      canal  observación
 El registro de Mateo se generó desde el celular y se sincronizó con la base de
 datos de AWS. El panel del día y los reportes lo reflejan.
 
+### Validaciones adicionales verificadas
+
+| Validación | Resultado | Evidencia |
+|---|---|---|
+| Fecha de nacimiento futura | **400 VALIDACION** | [`validaciones-api.txt`](evidence/aws/validaciones-api.txt) |
+| Edad fuera del rango de la sección | **422 EDAD_FUERA_DE_RANGO** | [`validaciones-api.txt`](evidence/aws/validaciones-api.txt) |
+| Ingreso manual sin motivo | **422 OBSERVACION_REQUERIDA** | [`validaciones-api.txt`](evidence/aws/validaciones-api.txt) |
+| Configuración con valor inválido | **400 VALOR_INVALIDO** | [`validaciones-api.txt`](evidence/aws/validaciones-api.txt) |
+| Alta de sección con rango de edad | **200**, sección `4°B` creada | [`panel-secciones-edad.png`](evidence/aws/panel-secciones-edad.png) |
+| Formulario de estudiante con edad incorrecta | **Error visible antes de guardar** | [`panel-validacion-edad.png`](evidence/aws/panel-validacion-edad.png) |
+
+El panel ahora permite crear secciones y editar edad mínima/máxima. La semilla
+quedó con las secciones de 1° a 6° y se agregó `4°B` durante la prueba.
+
 ## 6. Defectos
 
 ### DEF-01 — Alumno ausente no podía registrar su ingreso

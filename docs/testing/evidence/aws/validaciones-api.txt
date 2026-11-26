@@ -1,0 +1,12 @@
+== Fecha de nacimiento futura ==
+{"type":"about:blank","title":"Datos inválidos","status":400,"detail":"fechaNacimiento: debe ser una fecha anterior a hoy","instance":"/api/v1/estudiantes","code":"VALIDACION","timestamp":"2026-11-26T16:42:40.081618604Z"}
+HTTP 400
+== Edad fuera del rango de la sección ==
+{"type":"about:blank","title":"Edad fuera de rango","status":422,"detail":"La sección 6°B admite estudiantes de 10 a 13 años. La edad calculada es 6 años.","instance":"/api/v1/estudiantes","code":"EDAD_FUERA_DE_RANGO","timestamp":"2026-11-26T16:42:40.466084299Z"}
+HTTP 422
+== Ingreso manual sin observación ==
+{"type":"about:blank","title":"Motivo requerido","status":422,"detail":"El registro manual debe incluir el motivo en la observación.","instance":"/api/v1/ingresos","code":"OBSERVACION_REQUERIDA","timestamp":"2026-11-26T16:42:40.864425054Z"}
+HTTP 422
+== Configuración inválida ==
+{"type":"about:blank","title":"Valor inválido","status":400,"detail":"El umbral de reincidencia debe ser un número entre 1 y 10.","instance":"/api/v1/configuracion/umbral_reincidencia","code":"VALOR_INVALIDO","timestamp":"2026-11-26T16:42:41.241951951Z"}
+HTTP 400
