@@ -454,6 +454,22 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.code").value("SECCION_DUPLICADA"));
     }
 
+    @Test
+    @Order(15)
+    void listaAlertasSinFiltrosCargandoElIngresoAsociado() throws Exception {
+        // Alerta sobre la asistencia 1, que sí tiene un ingreso asociado.
+        jdbc.update("""
+                insert into alerta (id_asistencia, id_estudiante, tipo, estado)
+                values (1, 1, 'inasistencia', 'generada')
+                """);
+
+        mvc.perform(get("/api/v1/alertas")
+                        .header("Authorization", "Bearer " + token("admin1")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$[?(@.idEstudiante == 1)]").exists());
+    }
+
     private int cantidadIngresos(String fecha) {
         Integer total = jdbc.queryForObject(
                 "select count(*) from ingreso where id_estudiante = 3 and fecha_local = ?",

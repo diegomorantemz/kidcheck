@@ -43,12 +43,12 @@ reportes, roles, auditoría, justificaciones y modo kiosco.
 
 | Suite | Comando | Resultado | Evidencia |
 |---|---|---|---|
-| Backend (unitarias + integración) | `mvn test` | **20/20 PASS** | [`backend-tests.txt`](evidence/aws/backend-tests.txt) |
+| Backend (unitarias + integración) | `mvn test` | **21/21 PASS** | [`backend-tests.txt`](evidence/aws/backend-tests.txt) |
 | Panel E2E contra AWS | `E2E_BASE_URL=https://panel.16.59.252.100.sslip.io npx playwright test` | **12/12 PASS** | [`e2e-aws.txt`](evidence/aws/e2e-aws.txt) |
 | Android (JVM) | `./gradlew :app:testDebugUnitTest` | **4/4 PASS** | [`android-tests.txt`](evidence/aws/android-tests.txt), [`android-results.xml`](evidence/aws/android-results.xml) |
 | Android Lint | `./gradlew :app:lintDebug` | **BUILD SUCCESSFUL** | [`android-lint.txt`](evidence/aws/android-lint.txt) |
 
-El backend incluye 14 pruebas de integración, 2 de hashes y 4 de tiempo. La
+El backend incluye 15 pruebas de integración, 2 de hashes y 4 de tiempo. La
 suite E2E cubre autenticación, roles, logout, visibilidad de contraseña,
 reportes, descarga CSV, auditoría, configuración y justificación pública.
 
@@ -107,6 +107,16 @@ quedó con las secciones de 1° a 6° y se agregó `4°B` durante la prueba.
   violaba la restricción única por estudiante y fecha.
 - **Corrección:** se actualiza la fila existente en lugar de insertar otra.
 - **Prueba de regresión:** `unAlumnoMarcadoAusentePuedeRegistrarSuIngresoDespues`.
+- **Estado:** corregido y verificado.
+
+### DEF-02 — Bandeja de alertas devolvía error 500
+
+- **Síntoma:** `/alertas` mostraba “Ocurrió un error inesperado”.
+- **Causa:** `AlertaService.listar()` no abría transacción y `aDto()` accedía a
+  `asistencia.getIngreso()` como proxy `LAZY`, produciendo
+  `LazyInitializationException`.
+- **Corrección:** se agregó `@Transactional(readOnly = true)` a `listar()`.
+- **Prueba de regresión:** `listaAlertasSinFiltrosCargandoElIngresoAsociado`.
 - **Estado:** corregido y verificado.
 
 No quedan defectos abiertos en los flujos probados.

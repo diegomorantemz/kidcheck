@@ -129,7 +129,7 @@ sincronización es el mismo.
 - [ ] `docker compose ps` muestra `db`, `api` y `web` arriba.
 - [ ] `http://localhost:8080/actuator/health` responde `UP`.
 - [ ] `npm run test:e2e` termina con 12/12.
-- [ ] `mvn test` termina con 20/20.
+- [ ] `mvn test` termina con 21/21.
 - [ ] `docker compose logs api` no muestra errores de Flyway ni de conexión.
 - [ ] El APK está instalado y el servidor apunta al host correcto.
 - [ ] WhatsApp está en modo simulado (`TWILIO_ENABLED=false`) o el Sandbox está

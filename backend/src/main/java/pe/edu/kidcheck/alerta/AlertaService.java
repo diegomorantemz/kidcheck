@@ -30,6 +30,7 @@ public class AlertaService {
     private final AuditoriaService auditoria;
     private final CurrentUser actual;
 
+    @Transactional(readOnly = true)
     public List<AlertaDto> listar(String estado, LocalDate fecha) {
         Long colegioId = actual.colegioId();
         LocalDateTime desde = fecha == null ? null : Tiempo.inicioDiaUtc(fecha);
