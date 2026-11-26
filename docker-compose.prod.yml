@@ -1,0 +1,72 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: kidcheck-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: kidcheck
+      TZ: America/Lima
+    volumes:
+      - kidcheck-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./backend
+    container_name: kidcheck-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: kidcheck
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      WEB_PUBLIC_URL: ${WEB_PUBLIC_URL}
+      KIDCHECK_JOBS_ENABLED: "true"
+      TWILIO_ENABLED: "false"
+
+  web:
+    build: ./web
+    container_name: kidcheck-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:8080
+      PORT: 3000
+      ORIGIN: ${WEB_ORIGIN}
+      PROTOCOL_HEADER: x-forwarded-proto
+      HOST_HEADER: x-forwarded-host
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: kidcheck-caddy
+    restart: unless-stopped
+    depends_on:
+      - api
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PANEL_HOST: ${PANEL_HOST}
+      API_HOST: ${API_HOST}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./apk:/srv:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  kidcheck-db-data:
+  caddy-data:
+  caddy-config:
