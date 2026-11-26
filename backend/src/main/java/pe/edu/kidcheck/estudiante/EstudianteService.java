@@ -17,9 +17,11 @@ import pe.edu.kidcheck.seccion.Seccion;
 import pe.edu.kidcheck.seccion.SeccionRepository;
 import pe.edu.kidcheck.shared.error.ApiException;
 import pe.edu.kidcheck.shared.security.CurrentUser;
+import pe.edu.kidcheck.shared.time.Tiempo;
 import pe.edu.kidcheck.shared.web.PageResponse;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
 import java.util.Map;
 
@@ -60,10 +62,8 @@ public class EstudianteService {
         if (estudiantes.existsByColegioIdAndCodigoMatricula(colegioId, codigo)) {
             throw codigoDuplicado(codigo);
         }
-        if (request.seccionId() == null) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "SECCION_REQUERIDA", "Sección requerida",
-                    "Debes indicar la sección para matricular al estudiante.");
-        }
+        Seccion seccion = obtenerSeccionValida(request.seccionId());
+        validarEdad(request.fechaNacimiento(), seccion);
 
         Estudiante estudiante = new Estudiante();
         estudiante.setColegio(colegios.getReferenceById(colegioId));
@@ -71,7 +71,7 @@ public class EstudianteService {
         aplicar(estudiante, request);
         estudiantes.save(estudiante);
 
-        matricular(estudiante, request.seccionId());
+        matricular(estudiante, seccion);
         apoderados.reemplazarVinculos(estudiante, request.apoderados());
 
         auditoria.registrar("estudiante", estudiante.getId(), "crear",
@@ -92,11 +92,19 @@ public class EstudianteService {
             throw codigoDuplicado(codigo);
         }
 
+        Seccion seccion = request.seccionId() != null
+                ? obtenerSeccionValida(request.seccionId())
+                : matriculas.findFirstByEstudianteIdAndEstadoOrderByFechaMatriculaDesc(
+                        estudiante.getId(), "activa")
+                        .map(Matricula::getSeccion)
+                        .orElse(null);
+        validarEdad(request.fechaNacimiento(), seccion);
+
         aplicar(estudiante, request);
         estudiantes.save(estudiante);
 
         if (request.seccionId() != null) {
-            matricular(estudiante, request.seccionId());
+            matricular(estudiante, seccion);
         }
         if (request.apoderados() != null) {
             apoderados.reemplazarVinculos(estudiante, request.apoderados());
@@ -109,24 +117,73 @@ public class EstudianteService {
         return toDto(estudiante);
     }
 
-    private void matricular(Estudiante estudiante, Long idSeccion) {
-        Seccion seccion = secciones.findById(idSeccion)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "SECCION_NO_ENCONTRADA",
-                        "Sección no encontrada",
-                        "No existe una sección con id " + idSeccion + "."));
-
+    private void matricular(Estudiante estudiante, Seccion seccion) {
         Matricula matricula = matriculas
                 .findFirstByEstudianteIdAndEstadoOrderByFechaMatriculaDesc(estudiante.getId(), "activa")
                 .orElseGet(() -> {
                     Matricula nueva = new Matricula();
                     nueva.setEstudiante(estudiante);
                     nueva.setEstado("activa");
-                    nueva.setFechaMatricula(LocalDate.now());
+                    nueva.setFechaMatricula(LocalDate.now(Tiempo.LIMA));
                     return nueva;
                 });
 
         matricula.setSeccion(seccion);
         matriculas.save(matricula);
+    }
+
+    private Seccion obtenerSeccionValida(Long idSeccion) {
+        if (idSeccion == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "SECCION_REQUERIDA", "Sección requerida",
+                    "Debes indicar la sección para matricular al estudiante.");
+        }
+
+        Seccion seccion = secciones.findById(idSeccion)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "SECCION_NO_ENCONTRADA",
+                        "Sección no encontrada",
+                        "No existe una sección con id " + idSeccion + "."));
+
+        if (!seccion.getPeriodo().getColegio().getId().equals(actual.colegioId())) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "SECCION_NO_ENCONTRADA",
+                    "Sección no encontrada",
+                    "La sección no pertenece a este colegio.");
+        }
+        if (!"activo".equals(seccion.getPeriodo().getEstado())) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "PERIODO_NO_ACTIVO",
+                    "Periodo no activo",
+                    "No se puede matricular en una sección de un periodo cerrado.");
+        }
+        return seccion;
+    }
+
+    private void validarEdad(LocalDate fechaNacimiento, Seccion seccion) {
+        LocalDate hoy = LocalDate.now(Tiempo.LIMA);
+        if (fechaNacimiento == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "FECHA_NACIMIENTO_REQUERIDA",
+                    "Fecha de nacimiento requerida",
+                    "Debes registrar la fecha de nacimiento del estudiante.");
+        }
+        if (!fechaNacimiento.isBefore(hoy)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "FECHA_NACIMIENTO_INVALIDA",
+                    "Fecha de nacimiento inválida",
+                    "La fecha de nacimiento debe ser anterior a hoy.");
+        }
+
+        int edad = Period.between(fechaNacimiento, hoy).getYears();
+        if (edad < 3 || edad > 25) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "EDAD_FUERA_DE_RANGO",
+                    "Edad fuera de rango",
+                    "La edad del estudiante debe estar entre 3 y 25 años.");
+        }
+
+        if (seccion != null
+                && (edad < seccion.getEdadMinima() || edad > seccion.getEdadMaxima())) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "EDAD_FUERA_DE_RANGO",
+                    "Edad fuera de rango",
+                    "La sección " + seccion.nombre() + " admite estudiantes de "
+                            + seccion.getEdadMinima() + " a " + seccion.getEdadMaxima()
+                            + " años. La edad calculada es " + edad + " años.");
+        }
     }
 
     private EstudianteDto toDto(Estudiante estudiante) {

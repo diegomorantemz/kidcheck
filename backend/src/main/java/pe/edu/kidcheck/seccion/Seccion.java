@@ -43,6 +43,12 @@ public class Seccion {
     @Column(name = "tolerancia_minutos", nullable = false)
     private short toleranciaMinutos;
 
+    @Column(name = "edad_minima", nullable = false)
+    private Short edadMinima;
+
+    @Column(name = "edad_maxima", nullable = false)
+    private Short edadMaxima;
+
     public String nombre() {
         return grado + "°" + letra;
     }

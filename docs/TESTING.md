@@ -22,8 +22,9 @@ Qué cubre:
   login JWT, reportes diario/mensual, CSV y roles, auditoría, justificación
   pública, configuración/secciones e idempotencia del lote de ingresos con
   `observacion`. Incluye el flujo QR (roster con `tokenHash`, ingreso con
-  `canal=qr`, asistencia `presente`/`escaner` y duplicados) y la regresión
-  DEF-01: un alumno marcado ausente por RN-01 puede registrar su ingreso.
+  `canal=qr`, asistencia `presente`/`escaner` y duplicados), la regresión
+  DEF-01, y validaciones de fecha de nacimiento, edad por sección, ingreso
+  manual sin motivo, configuración inválida y sección duplicada.
 
 El test de integración se omite automáticamente si Docker no está disponible
 (`@Testcontainers(disabledWithoutDocker = true)`). Para la entrega, ejecútalo con
@@ -90,9 +91,9 @@ Medición local del 2026-10-23 (Docker Compose, equipo de desarrollo):
 | `GET /panel/dia` (20/s) | 23.24 ms | 0 % |
 | `POST /sync/ingresos` (50/s) | 20.75 ms | 0 % |
 
-El escenario de sync usa una fecha futura (`2026-12-31`) y el mismo alumno de
-prueba; después de la primera inserción las siguientes peticiones ejercitan el
-camino idempotente. Si quieres dejar la base demo limpia:
+El escenario de sync usa una fecha reciente y el mismo alumno de prueba; después
+de la primera inserción las siguientes peticiones ejercitan el camino idempotente.
+Si quieres dejar la base demo limpia:
 
 ```bash
 docker exec -i kidcheck-db mysql -uroot -proot kidcheck < tests/k6/cleanup.sql
@@ -128,7 +129,7 @@ sincronización es el mismo.
 - [ ] `docker compose ps` muestra `db`, `api` y `web` arriba.
 - [ ] `http://localhost:8080/actuator/health` responde `UP`.
 - [ ] `npm run test:e2e` termina con 12/12.
-- [ ] `mvn test` termina con 15/15.
+- [ ] `mvn test` termina con 20/20.
 - [ ] `docker compose logs api` no muestra errores de Flyway ni de conexión.
 - [ ] El APK está instalado y el servidor apunta al host correcto.
 - [ ] WhatsApp está en modo simulado (`TWILIO_ENABLED=false`) o el Sandbox está

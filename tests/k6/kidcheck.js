@@ -69,7 +69,7 @@ export function sync(datos) {
 		ingresos: [{
 			clientId,
 			idEstudiante: 3,
-			fechaHoraUtc: '2026-12-31T13:00:00Z',
+			fechaHoraUtc: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
 			canal: 'qr'
 		}]
 	}), {

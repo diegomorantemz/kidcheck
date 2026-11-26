@@ -15,7 +15,9 @@ import pe.edu.kidcheck.shared.error.ApiException;
 import pe.edu.kidcheck.shared.security.CurrentUser;
 import pe.edu.kidcheck.shared.web.PageResponse;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -35,6 +37,7 @@ public class ApoderadoService {
 
     @Transactional
     public ApoderadoDto crear(ApoderadoRequest request) {
+        validarContacto(request);
         Apoderado apoderado = new Apoderado();
         apoderado.setColegio(colegios.getReferenceById(actual.colegioId()));
         apoderado.setEstado("activo");
@@ -44,6 +47,7 @@ public class ApoderadoService {
 
     @Transactional
     public ApoderadoDto actualizar(Long id, ApoderadoRequest request) {
+        validarContacto(request);
         Apoderado apoderado = obtener(id);
         aplicar(apoderado, request);
         return ApoderadoDto.de(apoderados.save(apoderado));
@@ -58,6 +62,23 @@ public class ApoderadoService {
 
     @Transactional
     public void reemplazarVinculos(Estudiante estudiante, List<VinculoRequest> lista) {
+        if (lista != null && !lista.isEmpty()) {
+            Set<Long> ids = new HashSet<>();
+            long principales = lista.stream().filter(VinculoRequest::esPrincipal).count();
+            if (principales != 1) {
+                throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "APODERADO_PRINCIPAL",
+                        "Apoderado principal inválido",
+                        "Debes indicar exactamente un apoderado principal.");
+            }
+            for (VinculoRequest request : lista) {
+                if (!ids.add(request.idApoderado())) {
+                    throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "APODERADO_DUPLICADO",
+                            "Apoderado duplicado",
+                            "No puedes vincular al mismo apoderado dos veces.");
+                }
+            }
+        }
+
         vinculos.borrarPorEstudiante(estudiante.getId());
         if (lista == null) {
             return;
@@ -88,6 +109,14 @@ public class ApoderadoService {
         apoderado.setNombresApellidos(request.nombresApellidos().trim());
         apoderado.setTelefonoWhatsapp(limpiar(request.telefonoWhatsapp()));
         apoderado.setEmail(limpiar(request.email()));
+    }
+
+    private static void validarContacto(ApoderadoRequest request) {
+        if (limpiar(request.telefonoWhatsapp()) == null && limpiar(request.email()) == null) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "CONTACTO_REQUERIDO",
+                    "Contacto requerido",
+                    "El apoderado debe tener teléfono o correo para recibir notificaciones.");
+        }
     }
 
     private static String normalizarFiltro(String q) {

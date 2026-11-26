@@ -7,12 +7,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import pe.edu.kidcheck.auditoria.dto.AuditoriaDto;
+import pe.edu.kidcheck.shared.error.ApiException;
 import pe.edu.kidcheck.shared.security.CurrentUser;
 import pe.edu.kidcheck.shared.time.Tiempo;
 import pe.edu.kidcheck.shared.web.PageResponse;
@@ -57,6 +59,11 @@ public class AuditoriaService {
     @Transactional(readOnly = true)
     public PageResponse<AuditoriaDto> listar(String entidad, LocalDate desde, LocalDate hasta,
                                              Pageable pageable) {
+        if (desde != null && hasta != null && desde.isAfter(hasta)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "RANGO_FECHAS_INVALIDO",
+                    "Rango de fechas inválido",
+                    "La fecha desde no puede ser posterior a la fecha hasta.");
+        }
         String filtro = entidad == null || entidad.isBlank() ? null : entidad.trim().toLowerCase();
         Page<AuditoriaDto> pagina = auditorias.buscar(
                         actual.colegioId(),

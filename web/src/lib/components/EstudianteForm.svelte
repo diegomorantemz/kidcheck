@@ -30,6 +30,22 @@
 	let apoderados = $state<Apoderado[]>([]);
 	let vinculos = $state<VinculoForm[]>([]);
 
+	const seccionElegida = $derived(
+		secciones.find((seccion) => seccion.id === Number(seccionId)) ?? null
+	);
+
+	function fechaLocalLima() {
+		return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+	}
+
+	function calcularEdad(fechaIso: string) {
+		const [anio, mes, dia] = fechaIso.split('-').map(Number);
+		const [hoyAnio, hoyMes, hoyDia] = fechaLocalLima().split('-').map(Number);
+		let edad = hoyAnio - anio;
+		if (mes > hoyMes || (mes === hoyMes && dia > hoyDia)) edad--;
+		return edad;
+	}
+
 	onMount(async () => {
 		try {
 			const [listaSecciones, listaApoderados] = await Promise.all([
@@ -83,6 +99,22 @@
 		error = '';
 		ok = '';
 
+		if (!fechaNacimiento) {
+			error = 'La fecha de nacimiento es obligatoria.';
+			return;
+		}
+		if (fechaNacimiento >= fechaLocalLima()) {
+			error = 'La fecha de nacimiento debe ser anterior a hoy.';
+			return;
+		}
+		if (seccionElegida) {
+			const edad = calcularEdad(fechaNacimiento);
+			if (edad < seccionElegida.edadMinima || edad > seccionElegida.edadMaxima) {
+				error = `La sección ${seccionElegida.nombre} admite edades de ${seccionElegida.edadMinima} a ${seccionElegida.edadMaxima} años. La edad calculada es ${edad}.`;
+				return;
+			}
+		}
+
 		const usados = new Set<number>();
 		for (const vinculo of vinculos) {
 			if (vinculo.idApoderado === '') {
@@ -94,6 +126,10 @@
 				return;
 			}
 			usados.add(Number(vinculo.idApoderado));
+		}
+		if (vinculos.length > 0 && vinculos.filter((vinculo) => vinculo.esPrincipal).length !== 1) {
+			error = 'Debes marcar exactamente un apoderado como principal.';
+			return;
 		}
 
 		const cuerpo = {
@@ -146,7 +182,9 @@
 					<select class="select" id="seccion" bind:value={seccionId} required>
 						<option value="">Selecciona…</option>
 						{#each secciones as seccion (seccion.id)}
-							<option value={seccion.id}>{seccion.nombre} · {seccion.periodo}</option>
+							<option value={seccion.id}>
+								{seccion.nombre} · {seccion.periodo} · {seccion.edadMinima}-{seccion.edadMaxima} años
+							</option>
 						{/each}
 					</select>
 				</div>
@@ -163,7 +201,19 @@
 
 				<div class="field">
 					<label class="label" for="nacimiento">Fecha de nacimiento</label>
-					<input class="input" id="nacimiento" type="date" bind:value={fechaNacimiento} />
+					<input
+						class="input"
+						id="nacimiento"
+						type="date"
+						max={fechaLocalLima()}
+						bind:value={fechaNacimiento}
+						required
+					/>
+					{#if seccionElegida}
+						<span class="muted small">
+							{seccionElegida.nombre} admite {seccionElegida.edadMinima}-{seccionElegida.edadMaxima} años.
+						</span>
+					{/if}
 				</div>
 
 				{#if id}

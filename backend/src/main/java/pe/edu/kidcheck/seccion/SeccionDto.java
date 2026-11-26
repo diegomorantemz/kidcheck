@@ -9,7 +9,9 @@ public record SeccionDto(
         String letra,
         String periodo,
         LocalTime horaLimiteIngreso,
-        int toleranciaMinutos
+        int toleranciaMinutos,
+        int edadMinima,
+        int edadMaxima
 ) {
     public static SeccionDto de(Seccion seccion) {
         return new SeccionDto(
@@ -19,6 +21,8 @@ public record SeccionDto(
                 seccion.getLetra(),
                 seccion.getPeriodo().getNombre(),
                 seccion.getHoraLimiteIngreso(),
-                seccion.getToleranciaMinutos());
+                seccion.getToleranciaMinutos(),
+                seccion.getEdadMinima(),
+                seccion.getEdadMaxima());
     }
 }

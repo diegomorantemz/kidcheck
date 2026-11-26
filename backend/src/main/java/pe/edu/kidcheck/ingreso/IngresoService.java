@@ -74,8 +74,21 @@ public class IngresoService {
                         "Sin matrícula activa", "El estudiante no tiene una matrícula activa."));
 
         LocalDateTime utc = Tiempo.aUtc(request.fechaHoraUtc());
+        if (utc.isAfter(Tiempo.ahoraUtc().plusMinutes(5))) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "FECHA_FUTURA",
+                    "Fecha futura",
+                    "La fecha del ingreso no puede estar en el futuro.");
+        }
         LocalDate fechaLocal = Tiempo.fechaLocal(utc);
         LocalTime horaLocal = Tiempo.horaLocal(utc);
+        String canal = request.canal() == null ? "qr" : request.canal();
+        String observacion = request.observacion() == null || request.observacion().isBlank()
+                ? null : request.observacion().trim();
+        if ("manual".equals(canal) && observacion == null) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "OBSERVACION_REQUERIDA",
+                    "Motivo requerido",
+                    "El registro manual debe incluir el motivo en la observación.");
+        }
 
         Optional<Ingreso> duplicado = ingresos
                 .buscarDelDiaForUpdate(estudiante.getId(), fechaLocal).stream().findFirst();
@@ -105,9 +118,8 @@ public class IngresoService {
         ingreso.setFechaHoraUtc(utc);
         ingreso.setFechaLocal(fechaLocal);
         ingreso.setHoraLocal(horaLocal);
-        ingreso.setCanal(request.canal() == null ? "qr" : request.canal());
-        ingreso.setObservacion(request.observacion() == null || request.observacion().isBlank()
-                ? null : request.observacion().trim());
+        ingreso.setCanal(canal);
+        ingreso.setObservacion(observacion);
         ingreso.setIdempotencyKey(clave);
         ingresos.save(ingreso);
 

@@ -33,6 +33,8 @@ export interface Seccion {
 	periodo: string;
 	horaLimiteIngreso: string;
 	toleranciaMinutos: number;
+	edadMinima: number;
+	edadMaxima: number;
 }
 
 export interface Apoderado {

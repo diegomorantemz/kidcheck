@@ -28,6 +28,11 @@ public class CalendarioService {
 
     public List<CalendarioDiaDto> listar(Integer anio) {
         int valor = anio == null ? LocalDate.now(Tiempo.LIMA).getYear() : anio;
+        if (valor < 2000 || valor > 2100) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "ANIO_INVALIDO",
+                    "Año inválido",
+                    "El año del calendario debe estar entre 2000 y 2100.");
+        }
         return calendario.findByColegioIdAndFechaBetweenOrderByFecha(
                         actual.colegioId(), LocalDate.of(valor, 1, 1), LocalDate.of(valor, 12, 31))
                 .stream()

@@ -166,7 +166,7 @@ class ApiIntegrationTest {
                   "ingresos": [{
                     "clientId": "%s",
                     "idEstudiante": 3,
-                    "fechaHoraUtc": "2026-12-01T13:00:00Z",
+                    "fechaHoraUtc": "2026-11-19T13:00:00Z",
                     "canal": "manual",
                     "observacion": "cita_medica"
                   }]
@@ -207,16 +207,19 @@ class ApiIntegrationTest {
                 .andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/secciones").header("Authorization", "Bearer " + admin))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].nombre").value("5°A"));
+                .andExpect(jsonPath("$[?(@.nombre == '5°A')]").exists());
 
         mvc.perform(put("/api/v1/secciones/1")
                         .header("Authorization", "Bearer " + admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"horaLimiteIngreso":"07:45:00","toleranciaMinutos":30}
+                                {"horaLimiteIngreso":"07:45:00","toleranciaMinutos":30,
+                                 "edadMinima":9,"edadMaxima":12}
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.toleranciaMinutos").value(30));
+                .andExpect(jsonPath("$.toleranciaMinutos").value(30))
+                .andExpect(jsonPath("$.edadMinima").value(9))
+                .andExpect(jsonPath("$.edadMaxima").value(12));
 
         mvc.perform(put("/api/v1/configuracion/umbral_reincidencia")
                         .header("Authorization", "Bearer " + admin)
@@ -347,6 +350,108 @@ class ApiIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "select origen from asistencia_dia where id_estudiante = 3 and fecha = '2026-11-06'",
                 String.class)).isEqualTo("escaner");
+    }
+
+    @Test
+    @Order(10)
+    void rechazaFechaNacimientoFutura() throws Exception {
+        String token = token("admin1");
+
+        mvc.perform(post("/api/v1/estudiantes")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "codigoMatricula": "VALID-001",
+                                  "nombres": "Prueba",
+                                  "apellidos": "Fecha Futura",
+                                  "fechaNacimiento": "2030-01-01",
+                                  "seccionId": 1,
+                                  "estado": "activo"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDACION"));
+    }
+
+    @Test
+    @Order(11)
+    void rechazaEdadFueraDelRangoDeLaSeccion() throws Exception {
+        String token = token("admin1");
+
+        mvc.perform(post("/api/v1/estudiantes")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "codigoMatricula": "VALID-002",
+                                  "nombres": "Prueba",
+                                  "apellidos": "Edad Invalida",
+                                  "fechaNacimiento": "2020-01-01",
+                                  "seccionId": 2,
+                                  "estado": "activo"
+                                }
+                                """))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("EDAD_FUERA_DE_RANGO"));
+    }
+
+    @Test
+    @Order(12)
+    void rechazaIngresoManualSinObservacion() throws Exception {
+        String token = token("vigilante1");
+
+        mvc.perform(post("/api/v1/ingresos")
+                        .header("Authorization", "Bearer " + token)
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "idEstudiante": 3,
+                                  "deviceUuid": "11111111-1111-1111-1111-111111111111",
+                                  "fechaHoraUtc": "2026-11-20T13:00:00Z",
+                                  "canal": "manual"
+                                }
+                                """))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("OBSERVACION_REQUERIDA"));
+    }
+
+    @Test
+    @Order(13)
+    void rechazaConfiguracionInvalida() throws Exception {
+        String token = token("admin1");
+
+        mvc.perform(put("/api/v1/configuracion/umbral_reincidencia")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"valor":"no-es-un-numero"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALOR_INVALIDO"));
+    }
+
+    @Test
+    @Order(14)
+    void rechazaSeccionDuplicada() throws Exception {
+        String token = token("admin1");
+
+        mvc.perform(post("/api/v1/secciones")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "grado": "5",
+                                  "letra": "A",
+                                  "horaLimiteIngreso": "07:45:00",
+                                  "toleranciaMinutos": 30,
+                                  "edadMinima": 9,
+                                  "edadMaxima": 12
+                                }
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("SECCION_DUPLICADA"));
     }
 
     private int cantidadIngresos(String fecha) {

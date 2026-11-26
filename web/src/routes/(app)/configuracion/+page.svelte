@@ -15,6 +15,14 @@
 	let nuevoLaborable = $state(true);
 	let nuevaDescripcion = $state('');
 
+	let mostrarNuevaSeccion = $state(false);
+	let nuevaGrado = $state('1');
+	let nuevaLetra = $state('A');
+	let nuevaHora = $state('07:45');
+	let nuevaTolerancia = $state(30);
+	let nuevaEdadMinima = $state(6);
+	let nuevaEdadMaxima = $state(8);
+
 	function fechaLocalLima() {
 		return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
 	}
@@ -87,7 +95,9 @@
 				method: 'PUT',
 				body: {
 					horaLimiteIngreso: `${seccion.horaLimiteIngreso}:00`,
-					toleranciaMinutos: Number(seccion.toleranciaMinutos)
+					toleranciaMinutos: Number(seccion.toleranciaMinutos),
+					edadMinima: Number(seccion.edadMinima),
+					edadMaxima: Number(seccion.edadMaxima)
 				}
 			});
 			secciones = secciones.map((item) =>
@@ -96,6 +106,36 @@
 					: item
 			);
 			ok = `Horario de ${actualizada.nombre} actualizado.`;
+		} catch (excepcion) {
+			error = mensajeDeError(excepcion);
+		} finally {
+			guardando = '';
+		}
+	}
+
+	async function crearSeccion(evento: SubmitEvent) {
+		evento.preventDefault();
+		guardando = 'nueva-seccion';
+		error = '';
+		ok = '';
+		try {
+			const creada = await api<Seccion>('/secciones', {
+				method: 'POST',
+				body: {
+					grado: nuevaGrado,
+					letra: nuevaLetra,
+					horaLimiteIngreso: `${nuevaHora}:00`,
+					toleranciaMinutos: Number(nuevaTolerancia),
+					edadMinima: Number(nuevaEdadMinima),
+					edadMaxima: Number(nuevaEdadMaxima)
+				}
+			});
+			secciones = [...secciones, {
+				...creada,
+				horaLimiteIngreso: creada.horaLimiteIngreso.slice(0, 5)
+			}].sort((a, b) => a.nombre.localeCompare(b.nombre));
+			mostrarNuevaSeccion = false;
+			ok = `Sección ${creada.nombre} creada.`;
 		} catch (excepcion) {
 			error = mensajeDeError(excepcion);
 		} finally {
@@ -216,9 +256,76 @@
 		<div class="panel-header">
 			<div>
 				<h2>Secciones y horarios</h2>
-				<p class="muted small">Hora límite de ingreso y tolerancia para la alerta de inasistencia.</p>
+				<p class="muted small">
+					Hora límite, tolerancia y rango de edad permitido para cada sección.
+				</p>
 			</div>
+			<button
+				class="btn btn-primary btn-sm"
+				type="button"
+				onclick={() => (mostrarNuevaSeccion = !mostrarNuevaSeccion)}
+			>
+				{mostrarNuevaSeccion ? 'Cancelar' : '+ Nueva sección'}
+			</button>
 		</div>
+
+		{#if mostrarNuevaSeccion}
+			<form class="nueva-seccion" onsubmit={crearSeccion}>
+				<div class="campo">
+					<label class="label" for="nueva-grado">Grado</label>
+					<select class="select" id="nueva-grado" bind:value={nuevaGrado}>
+						{#each ['1', '2', '3', '4', '5', '6'] as grado}
+							<option value={grado}>{grado}° de primaria</option>
+						{/each}
+					</select>
+				</div>
+				<div class="campo">
+					<label class="label" for="nueva-letra">Letra</label>
+					<input class="input" id="nueva-letra" maxlength="1" bind:value={nuevaLetra} required />
+				</div>
+				<div class="campo">
+					<label class="label" for="nueva-hora">Hora límite</label>
+					<input class="input" id="nueva-hora" type="time" bind:value={nuevaHora} required />
+				</div>
+				<div class="campo">
+					<label class="label" for="nueva-tolerancia">Tolerancia (min)</label>
+					<input
+						class="input"
+						id="nueva-tolerancia"
+						type="number"
+						min="0"
+						max="120"
+						bind:value={nuevaTolerancia}
+					/>
+				</div>
+				<div class="campo">
+					<label class="label" for="nueva-edad-min">Edad mínima</label>
+					<input
+						class="input"
+						id="nueva-edad-min"
+						type="number"
+						min="3"
+						max="25"
+						bind:value={nuevaEdadMinima}
+					/>
+				</div>
+				<div class="campo">
+					<label class="label" for="nueva-edad-max">Edad máxima</label>
+					<input
+						class="input"
+						id="nueva-edad-max"
+						type="number"
+						min="3"
+						max="25"
+						bind:value={nuevaEdadMaxima}
+					/>
+				</div>
+				<button class="btn btn-primary" type="submit" disabled={guardando === 'nueva-seccion'}>
+					{guardando === 'nueva-seccion' ? 'Creando…' : 'Crear sección'}
+				</button>
+			</form>
+		{/if}
+
 		<div class="table-wrap">
 			<table class="table">
 				<thead>
@@ -226,6 +333,8 @@
 						<th>Sección</th>
 						<th>Hora límite</th>
 						<th>Tolerancia (min)</th>
+						<th>Edad mín.</th>
+						<th>Edad máx.</th>
 						<th style="text-align: right">Acciones</th>
 					</tr>
 				</thead>
@@ -252,6 +361,26 @@
 									max="120"
 									aria-label={`Tolerancia de ${seccion.nombre}`}
 									bind:value={seccion.toleranciaMinutos}
+								/>
+							</td>
+							<td>
+								<input
+									class="input"
+									type="number"
+									min="3"
+									max="25"
+									aria-label={`Edad mínima de ${seccion.nombre}`}
+									bind:value={seccion.edadMinima}
+								/>
+							</td>
+							<td>
+								<input
+									class="input"
+									type="number"
+									min="3"
+									max="25"
+									aria-label={`Edad máxima de ${seccion.nombre}`}
+									bind:value={seccion.edadMaxima}
 								/>
 							</td>
 							<td>
@@ -373,5 +502,27 @@
 	.vacio {
 		padding: 24px;
 		text-align: center;
+	}
+
+	.nueva-seccion {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+		gap: 12px;
+		align-items: end;
+		padding: 16px 20px;
+		margin: 14px 20px;
+		border: 1px solid var(--kc-border);
+		border-radius: 12px;
+		background: #fafcfa;
+	}
+
+	.nueva-seccion .campo {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.nueva-seccion .btn {
+		align-self: end;
 	}
 </style>
