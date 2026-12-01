@@ -43,15 +43,22 @@ reportes, roles, auditoría, justificaciones y modo kiosco.
 
 | Suite | Comando | Resultado | Evidencia |
 |---|---|---|---|
-| Backend (unitarias + integración) | `mvn test` | **21/21 PASS** | [`backend-tests.txt`](evidence/aws/backend-tests.txt) |
+| Backend (unitarias + integración) | `mvn test` | **39/39 PASS** | [`backend-tests.txt`](evidence/aws/backend-tests.txt) |
 | Panel E2E contra AWS | `E2E_BASE_URL=https://panel.16.59.252.100.sslip.io npx playwright test` | **13/13 PASS** | [`e2e-aws.txt`](evidence/aws/e2e-aws.txt) |
 | Android (JVM) | `./gradlew :app:testDebugUnitTest` | **4/4 PASS** | [`android-tests.txt`](evidence/aws/android-tests.txt), [`android-results.xml`](evidence/aws/android-results.xml) |
 | Android Lint | `./gradlew :app:lintDebug` | **BUILD SUCCESSFUL** | [`android-lint.txt`](evidence/aws/android-lint.txt) |
 
-El backend incluye 15 pruebas de integración, 2 de hashes y 4 de tiempo. La
-suite E2E cubre autenticación, roles, logout, visibilidad de contraseña,
-reportes, descarga CSV, auditoría, configuración, bandeja de alertas y
-justificación pública.
+El backend incluye 15 pruebas de integración y 24 pruebas unitarias de caja
+blanca: hashes (2), tiempo (4), ingreso (6), estudiante (6), alerta (2) y
+apoderado (4). La suite E2E cubre autenticación, roles, logout, visibilidad de
+contraseña, reportes, descarga CSV, auditoría, configuración, bandeja de alertas
+y justificación pública.
+
+La cobertura JaCoCo quedó en 52.6 % de líneas y 32.3 % de ramas. En los paquetes
+del flujo principal: ingreso 95.3 %, sync 91.3 %, alertas 75.0 % y secciones
+74.6 %. El detalle y la clasificación de caja blanca/negra están en
+[`CAJA-BLANCA-Y-NEGRA.md`](CAJA-BLANCA-Y-NEGRA.md) y en
+[`jacoco-coverage.txt`](evidence/aws/jacoco-coverage.txt).
 
 ## 5. Casos funcionales
 

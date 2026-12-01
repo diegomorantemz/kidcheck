@@ -106,4 +106,4 @@ tests/k6/   Pruebas de carga
 docs/       Demo, pruebas y despliegue
 ```
 
-Más detalles en [docs/DEMO.md](docs/DEMO.md), [docs/TESTING.md](docs/TESTING.md), [docs/testing/INFORME-FINAL.md](docs/testing/INFORME-FINAL.md) y [docs/DEPLOY.md](docs/DEPLOY.md).
+Más detalles en [docs/DEMO.md](docs/DEMO.md), [docs/TESTING.md](docs/TESTING.md), [docs/testing/INFORME-FINAL.md](docs/testing/INFORME-FINAL.md), [docs/testing/CAJA-BLANCA-Y-NEGRA.md](docs/testing/CAJA-BLANCA-Y-NEGRA.md) y [docs/DEPLOY.md](docs/DEPLOY.md).

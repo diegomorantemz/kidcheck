@@ -3,7 +3,17 @@
 Todas las pruebas usan datos sintéticos. No cargues datos reales de menores.
 
 El informe final con resultados, matriz de casos y evidencias está en
-[`testing/INFORME-FINAL.md`](testing/INFORME-FINAL.md).
+[`testing/INFORME-FINAL.md`](testing/INFORME-FINAL.md). La clasificación de
+pruebas de caja blanca y negra está en
+[`testing/CAJA-BLANCA-Y-NEGRA.md`](testing/CAJA-BLANCA-Y-NEGRA.md).
+
+El backend genera un reporte de cobertura con JaCoCo:
+
+```bash
+cd backend
+mvn test
+# abrir target/site/jacoco/index.html
+```
 
 ## 1. Backend: unitarias e integración
 
@@ -130,7 +140,7 @@ sincronización es el mismo.
 - [ ] `docker compose ps` muestra `db`, `api` y `web` arriba.
 - [ ] `http://localhost:8080/actuator/health` responde `UP`.
 - [ ] `npm run test:e2e` termina con 13/13.
-- [ ] `mvn test` termina con 21/21.
+- [ ] `mvn test` termina con 39/39.
 - [ ] `docker compose logs api` no muestra errores de Flyway ni de conexión.
 - [ ] El APK está instalado y el servidor apunta al host correcto.
 - [ ] WhatsApp está en modo simulado (`TWILIO_ENABLED=false`) o el Sandbox está

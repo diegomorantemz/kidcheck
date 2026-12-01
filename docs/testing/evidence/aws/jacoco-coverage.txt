@@ -1,0 +1,26 @@
+Cobertura JaCoCo - backend
+Generado: 2026-12-01
+
+INSTRUCTION: 4351/8124 = 53.6%
+BRANCH: 160/495 = 32.3%
+LINE: 804/1528 = 52.6%
+COMPLEXITY: 224/583 = 38.4%
+METHOD: 191/330 = 57.9%
+CLASS: 78/110 = 70.9%
+
+Paquetes principales:
+pe/edu/kidcheck/estudiante: linea 74/116 = 63.8%
+pe/edu/kidcheck/estudiante/dto: linea 2/2 = 100.0%
+pe/edu/kidcheck/asistencia: linea 0/66 = 0.0%
+pe/edu/kidcheck/apoderado/dto: linea 9/19 = 47.4%
+pe/edu/kidcheck/credencial/dto: linea 0/1 = 0.0%
+pe/edu/kidcheck/asistencia/dto: linea 0/2 = 0.0%
+pe/edu/kidcheck/alerta: linea 36/48 = 75.0%
+pe/edu/kidcheck/ingreso: linea 81/85 = 95.3%
+pe/edu/kidcheck/seccion: linea 44/59 = 74.6%
+pe/edu/kidcheck/ingreso/dto: linea 2/2 = 100.0%
+pe/edu/kidcheck/alerta/dto: linea 2/3 = 66.7%
+pe/edu/kidcheck/sync: linea 42/46 = 91.3%
+pe/edu/kidcheck/credencial: linea 2/43 = 4.7%
+pe/edu/kidcheck/apoderado: linea 23/58 = 39.7%
+pe/edu/kidcheck/sync/dto: linea 9/10 = 90.0%
