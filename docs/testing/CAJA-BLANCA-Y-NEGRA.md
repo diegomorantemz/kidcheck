@@ -1,10 +1,10 @@
 # Pruebas de caja blanca y caja negra
 
-Este documento separa las pruebas del proyecto según la técnica usada. La idea
-salió porque el profesor pidió ambos tipos y en el repositorio ya había pruebas,
-pero no estaban clasificadas con esos nombres.
+Este documento reúne las pruebas del proyecto y las clasifica según la técnica
+usada. La separación permite ver qué se valida desde afuera del sistema y qué
+ramas internas están cubiertas.
 
-La diferencia que usé es simple:
+La diferencia entre ambas es:
 
 - **Caja negra:** se prueba el sistema desde afuera. Se envían datos y se revisa
   la respuesta, sin mirar cómo está implementado por dentro.
@@ -131,7 +131,7 @@ El resumen completo está en `docs/testing/evidence/aws/jacoco-coverage.txt`.
 
 ## 4. Lo que todavía no está cubierto
 
-Para que no parezca que todo está probado, esto es lo que queda pendiente:
+Estos son los puntos que todavía no tienen prueba automatizada:
 
 - Los jobs RN-01 y RN-03 no tienen pruebas unitarias propias. Su lógica se
   verificó al generar datos reales, pero no con Mockito.
@@ -142,9 +142,9 @@ Para que no parezca que todo está probado, esto es lo que queda pendiente:
 - El panel web no tiene un reporte de cobertura; su validación principal es
   Playwright.
 
-Si el profesor pide subir la cobertura, el siguiente paso sería agregar pruebas
-para los jobs, `Asignacion`/notificaciones y Android instrumentado. No lo hice
-ahora porque alargaba la entrega y el flujo principal ya está cubierto.
+Para subir la cobertura, el siguiente paso sería agregar pruebas para los jobs,
+`Asignacion`/notificaciones y Android instrumentado. Queda como trabajo
+pendiente; el flujo principal ya está cubierto.
 
 ## 5. Cómo ejecutar todo
 
@@ -163,17 +163,3 @@ cd android
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:lintDebug
 ```
-
-## 6. Qué mostrar en la exposición
-
-1. Abrir `docs/testing/INFORME-FINAL.md` y mostrar la tabla general.
-2. Mostrar `CAJA-BLANCA-Y-NEGRA.md` para explicar la diferencia.
-3. Abrir `backend/target/site/jacoco/index.html` y bajar hasta `IngresoService`.
-4. Mostrar que `IngresoService` tiene 95.3 % de líneas y explicar por qué.
-5. Cerrar con Playwright: 13 casos de caja negra contra AWS.
-6. Aclarar las limitaciones: jobs y cámara no tienen unitarias; se probaron en
-   el flujo real.
-
-La idea no es decir que hay 100 % de cobertura. La idea es mostrar que las
-decisiones importantes tienen prueba y que también se probó el sistema desde
-afuera.
