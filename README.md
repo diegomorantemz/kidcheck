@@ -103,7 +103,7 @@ backend/    API REST (Spring Boot, MySQL, Flyway)
 web/        Panel (SvelteKit)
 android/    App de portería (Kotlin + Compose)
 tests/k6/   Pruebas de carga
-docs/       Demo, pruebas y despliegue
+docs/       Pruebas y despliegue
 ```
 
-Más detalles en [docs/DEMO.md](docs/DEMO.md), [docs/TESTING.md](docs/TESTING.md), [docs/testing/INFORME-FINAL.md](docs/testing/INFORME-FINAL.md), [docs/testing/CAJA-BLANCA-Y-NEGRA.md](docs/testing/CAJA-BLANCA-Y-NEGRA.md) y [docs/DEPLOY.md](docs/DEPLOY.md).
+Más detalles en [docs/TESTING.md](docs/TESTING.md), [docs/testing/INFORME-FINAL.md](docs/testing/INFORME-FINAL.md), [docs/testing/CAJA-BLANCA-Y-NEGRA.md](docs/testing/CAJA-BLANCA-Y-NEGRA.md) y [docs/DEPLOY.md](docs/DEPLOY.md).
