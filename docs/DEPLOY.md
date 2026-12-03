@@ -5,7 +5,8 @@
 
 ## 1. Despliegue local completo (Docker Compose)
 
-Es el entorno usado para la demo y las pruebas E2E:
+Es el entorno usado para la demo local; las pruebas E2E pueden correr contra
+este entorno o contra AWS:
 
 ```bash
 cd ~/kidcheck
@@ -24,8 +25,8 @@ Servicios:
 
 ## 2. Servidor pequeño (VPS) con HTTPS
 
-Requisitos: Ubuntu 24.04, Docker Engine + Compose, un dominio y puertos 80/443
-abiertos. No publiques MySQL ni la API a internet.
+Requisitos: Ubuntu 24.04 o superior, Docker Engine + Compose, un dominio y
+puertos 80/443 abiertos. No publiques MySQL ni la API a internet.
 
 ```bash
 sudo apt update && sudo apt install -y docker.io docker-compose-v2
@@ -126,6 +127,7 @@ docker compose ps
 docker compose logs --tail=200 api web
 ```
 
-No se incluye una URL pública en el repositorio: el despliegue real requiere
-dominio, credenciales de Twilio y una cuenta de servidor. El entorno Docker
-local es el que se valida en `docs/TESTING.md`.
+La URL de la demo académica está en `docs/testing/INFORME-FINAL.md`. Para un
+despliegue real hace falta un dominio propio, credenciales de Twilio y una
+cuenta de servidor. El entorno Docker local es el que se valida en
+`docs/TESTING.md`.

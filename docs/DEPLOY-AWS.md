@@ -14,8 +14,9 @@ Celular / navegador
 
 ## 1. Crear la instancia
 
-- Ubuntu 24.04 o superior.
-- t3.medium recomendado (2 vCPU, 4 GB).
+- Ubuntu 26.04 LTS (24.04 o superior también funciona).
+- c7i-flex.large (2 vCPU, 4 GB), que es la instancia usada en la demo. Una
+  instancia t3.medium también alcanza para este despliegue.
 - 30 GB gp3.
 - Security Group:
   - SSH 22 desde tu IP.

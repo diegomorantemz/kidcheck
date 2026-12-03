@@ -6,6 +6,9 @@
 **Entorno:** macOS, Docker/Colima, MySQL 8.4, API Spring Boot 3.5.12, Java 17, emulador Pixel 7 (API 33). El celular físico SM-A065M no estaba conectado durante la ejecución.
 **Datos:** exclusivamente sintéticos de la semilla (`V2__seed.sql`).
 
+> Este documento es el corte del hito del 5 de noviembre. Los resultados finales
+> están en [INFORME-FINAL.md](INFORME-FINAL.md).
+
 > Estado general: **CP-03 PASS automatizado**. CP-01, CP-02 y CP-04 tienen **PASS parcial** en la capa servidor/unidad; la ejecución en cámara y la cola offline del dispositivo quedaron **BLOQUEADAS** por el entorno (ver `BLOQ-01`). No se marca PASS lo que no se ejecutó.
 
 ---
@@ -178,7 +181,7 @@ Notas:
 - El celular físico no estaba conectado durante la ejecución.
 - El emulador Pixel 7 presentó ANR del **sistema** (no solo de KidCheck): Google Play Services, teclado, launcher, teléfono y otros procesos. La app mostró el diálogo “KidCheck Portería isn't responding” y el comando `input` dejó de responder.
 - Evidencia: [`evidence/emulador-anr.txt`](evidence/emulador-anr.txt) y [`evidence/emulador-anr.png`](evidence/emulador-anr.png).
-- **No se oculta:** CP-01, CP-02 y CP-04 quedan como PASS parcial en la capa ejecutada; la UI de cámara/offline queda pendiente.
+- CP-01, CP-02 y CP-04 quedan como PASS parcial en la capa ejecutada; la UI de cámara/offline sigue pendiente.
 
 **Re-prueba pendiente (20 min):**
 

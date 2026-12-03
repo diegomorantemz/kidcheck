@@ -23,10 +23,9 @@ Estas pruebas no necesitan conocer la implementación.
 |---|---:|---|---|
 | Playwright E2E | 13 | Login, roles, logout, contraseña visible, reportes, CSV, auditoría, configuración, alertas y justificación pública | `docs/testing/evidence/aws/e2e-aws.txt` |
 | Pruebas manuales en celular | 15 casos | QR válido, QR inválido, duplicado, registro manual, modo avión, sincronización y PIN del kiosco | `docs/testing/INFORME-FINAL.md` y capturas en `evidence/aws/` |
-| Pruebas de API | 15 | Respuestas HTTP y validaciones de entrada | `backend/src/test/.../ApiIntegrationTest.java` |
 | Carga con k6 | 1 escenario | Panel y sincronización con carga | `tests/k6/kidcheck.js` |
 
-### Casos representativos
+### Casos representativos de caja negra
 
 | ID | Entrada | Resultado esperado | Estado |
 |---|---|---|---|
@@ -38,23 +37,35 @@ Estas pruebas no necesitan conocer la implementación.
 | CN-06 | Repetir el mismo alumno | Muestra “Ya registrado hoy” | PASS |
 | CN-07 | Modo avión y registro manual | Queda pendiente en la cola | PASS |
 | CN-08 | Reconectar y sincronizar | El ingreso aparece en el panel | PASS |
-| CN-09 | Fecha de nacimiento futura | Responde 400 | PASS |
-| CN-10 | Edad fuera del rango de la sección | Responde 422 | PASS |
-| CN-11 | Ingreso manual sin motivo | Responde 422 | PASS |
-| CN-12 | Sección duplicada | Responde 409 | PASS |
-| CN-13 | Descargar CSV como admin | Descarga el archivo | PASS |
-| CN-14 | Abrir `/j/just-abc` sin login | Muestra la justificación pública | PASS |
-| CN-15 | Salir del kiosco con PIN `1234` | Vuelve al login | PASS |
+| CN-09 | Descargar CSV como admin | Descarga el archivo | PASS |
+| CN-10 | Abrir `/j/just-abc` sin login | Muestra la justificación pública | PASS |
+| CN-11 | Salir del kiosco con PIN `1234` | Vuelve al login | PASS |
 
-Las pruebas de API con MySQL real están en `ApiIntegrationTest`. Verifican
-respuestas HTTP y, en varios casos, el estado de las tablas. Por eso las
-considero caja negra a nivel de entrada/salida y caja gris cuando consultan la
-base de datos.
+## 2. Caja gris
 
-## 2. Caja blanca
+Las 15 pruebas de `ApiIntegrationTest` usan HTTP contra la API real y MySQL 8.4
+en Testcontainers. Verifican la respuesta y además consultan las tablas para
+confirmar el estado. No son caja negra pura porque conocen el esquema; tampoco
+caja blanca porque no prueban ramas internas con mocks.
+
+| Suite | Cantidad | Qué se revisa | Evidencia |
+|---|---:|---|---|
+| `ApiIntegrationTest` | 15 | Login JWT, flujo QR, asistencia, duplicados, reportes, CSV, roles, auditoría, justificación pública, configuración y validaciones | `docs/testing/evidence/aws/backend-tests.txt` |
+
+### Casos representativos de caja gris
+
+| ID | Entrada | Resultado esperado | Estado |
+|---|---|---|---|
+| CG-01 | Fecha de nacimiento futura | Responde 400 | PASS |
+| CG-02 | Edad fuera del rango de la sección | Responde 422 | PASS |
+| CG-03 | Ingreso manual sin motivo | Responde 422 | PASS |
+| CG-04 | Sección duplicada | Responde 409 | PASS |
+
+## 3. Caja blanca
 
 Agregué pruebas unitarias con JUnit 5 y Mockito para las clases donde están las
-decisiones que más pueden fallar. No usan MySQL ni levantan Spring.
+decisiones que más pueden fallar. No usan MySQL ni levantan Spring. En el
+backend son 24; las 4 de Android se ejecutan aparte con Gradle.
 
 | Clase de prueba | Pruebas | Qué se cubre |
 |---|---:|---|
@@ -87,7 +98,7 @@ decisiones que más pueden fallar. No usan MySQL ni levantan Spring.
 | CB-15 | `ApoderadoService` | Dos principales | Lanza `APODERADO_PRINCIPAL` | PASS |
 | CB-16 | `ApoderadoService` | Mismo apoderado dos veces | Lanza `APODERADO_DUPLICADO` | PASS |
 
-## 3. Cobertura
+## 4. Cobertura
 
 Agregué JaCoCo al `pom.xml` del backend. El reporte se genera con:
 
@@ -125,11 +136,11 @@ Cobertura de los paquetes que forman el flujo principal:
 | `credencial` | 4.7 % |
 
 No busqué un 100 %. Hay clases que no tiene sentido probar con unitarias, como
-entidades o DTOs, y otras que se cubren desde la API. El foco estuvo en las
+entidades o DTOs, y otras que se cubren desde la API. La prioridad fueron las
 decisiones que podían romper el registro de ingreso, la matrícula o las alertas.
 El resumen completo está en `docs/testing/evidence/aws/jacoco-coverage.txt`.
 
-## 4. Lo que todavía no está cubierto
+## 5. Lo que todavía no está cubierto
 
 Estos son los puntos que todavía no tienen prueba automatizada:
 
@@ -146,7 +157,7 @@ Para subir la cobertura, el siguiente paso sería agregar pruebas para los jobs,
 `Asignacion`/notificaciones y Android instrumentado. Queda como trabajo
 pendiente; el flujo principal ya está cubierto.
 
-## 5. Cómo ejecutar todo
+## 6. Cómo ejecutar todo
 
 ```bash
 # Caja blanca + integración + JaCoCo

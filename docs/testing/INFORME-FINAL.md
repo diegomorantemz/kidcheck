@@ -1,8 +1,10 @@
 # Informe final de pruebas — KidCheck
 
-**Fecha:** 2026-11-26  
-**Proyecto:** KidCheck — control de ingreso escolar con credencial QR  
-**Tipo:** Proyecto académico con datos sintéticos
+| Campo | Detalle |
+|---|---|
+| Fecha | 2026-12-01 |
+| Proyecto | KidCheck — control de ingreso escolar con credencial QR |
+| Tipo | Proyecto académico con datos sintéticos |
 
 ## 1. Entorno de ejecución
 
@@ -31,8 +33,9 @@ reportes, roles, auditoría, justificaciones y modo kiosco.
 
 ## 3. Estrategia de pruebas
 
-- **Unitarias:** funciones críticas de hash y tiempo.
-- **Integración:** API real con MySQL 8.4 en Testcontainers.
+- **Unitarias:** servicios de ingreso, estudiante, alerta y apoderado con JUnit 5
+  y Mockito; hash y tiempo.
+- **Integración:** API real con MySQL 8.4 en Testcontainers (15 casos).
 - **E2E:** navegador real con Playwright contra el panel desplegado en AWS.
 - **Unitarias Android:** hash compartido entre app y backend.
 - **Lint Android:** análisis estático del APK.

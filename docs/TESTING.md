@@ -24,10 +24,16 @@ cd backend
 mvn test
 ```
 
-Qué cubre:
+Qué cubre (39 pruebas):
 
 - `HashesTest`: SHA-256 en hexadecimal minúsculas de 64 caracteres.
 - `TiempoTest`: conversión UTC → `America/Lima`, cambio de día y límites diarios.
+- `IngresoServiceTest`: replay por `clientId`, manual sin observación, fecha
+  futura, llegada tarde/presente y duplicado del día.
+- `EstudianteServiceTest`: fecha de nacimiento, edad contra la sección, sección
+  de otro colegio, periodo cerrado y alta válida.
+- `AlertaServiceTest`: respuesta con sección/hora y atención con auditoría.
+- `ApoderadoServiceTest`: contacto obligatorio, apoderado principal y duplicados.
 - `ApiIntegrationTest`: MySQL 8.4 real en Testcontainers, Flyway desde cero,
   login JWT, reportes diario/mensual, CSV y roles, auditoría, justificación
   pública, configuración/secciones e idempotencia del lote de ingresos con
